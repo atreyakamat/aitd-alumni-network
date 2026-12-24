@@ -10,9 +10,13 @@ import { comparePassword } from '../utils/password';
 import type { ConfigFinding } from './productionChecks';
 
 /** Passwords that appear in this repository (seed script, test helpers, documentation). */
-export const DEFAULT_PASSWORDS: readonly string[] = ['Admin@123', 'User@123', 'Str0ng!Passw0rd', 'Password123!', 'Admin@1234', 'admin123'];
+export const DEFAULT_PASSWORDS: readonly string[] = ['Admin@123', 'User@123', 'Str0ng!Passw0rd', 'Password123!', 'Admin@1234', 'admin123', 'Demo@12345'];
 
 export const DEMO_EMAILS: readonly string[] = Array.from({ length: 6 }, (_, i) => `user${i + 1}@example.com`);
+
+/** Reserved address suffixes of the test helpers (`@aiem.test`) and of the demo seed (`npm run db:seed:demo`, `@demo.aiem.test`). */
+const DEMO_SUFFIXES = ['@aiem.test', '@demo.aiem.test'] as const;
+const isDemoAddress = (email: string) => DEMO_EMAILS.includes(email) || DEMO_SUFFIXES.some((suffix) => email.endsWith(suffix));
 
 interface UserRow {
   id: string;
@@ -37,12 +41,12 @@ export const findDatabaseProblems = async (db: DatabaseLike): Promise<ConfigFind
 
   const risky = await db.user.findMany({
     where: {
-      OR: [{ userRole: { not: 'MEMBER' } }, { email: { in: [...DEMO_EMAILS] } }, { email: { endsWith: '@aiem.test' } }],
+      OR: [{ userRole: { not: 'MEMBER' } }, { email: { in: [...DEMO_EMAILS] } }, ...DEMO_SUFFIXES.map((suffix) => ({ email: { endsWith: suffix } }))],
     },
     select: { id: true, email: true, userRole: true, isActive: true, passwordHash: true },
   });
 
-  const demo = risky.filter((u) => DEMO_EMAILS.includes(u.email) || u.email.endsWith('@aiem.test'));
+  const demo = risky.filter((u) => isDemoAddress(u.email));
   if (demo.length > 0) {
     found.push(
       finding(

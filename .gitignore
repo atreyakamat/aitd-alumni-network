@@ -55,3 +55,9 @@ rbac-report.json
 e2e/.results/
 playwright-report/
 test-results/
+
+# Compiled copies of the seed scripts (run with tsx)
+server/prisma/*.js
+server/prisma/*.js.map
+server/prisma/*.d.ts
+server/prisma/*.d.ts.map

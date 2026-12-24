@@ -87,6 +87,17 @@ describe('findDatabaseProblems', () => {
   });
 
   it('knows the passwords the seed and the test helpers use', () => {
-    expect(DEFAULT_PASSWORDS).toEqual(expect.arrayContaining(['Admin@123', 'User@123']));
+    expect(DEFAULT_PASSWORDS).toEqual(expect.arrayContaining(['Admin@123', 'User@123', 'Demo@12345']));
+  });
+
+  it('fails when the demo seed (npm run db:seed:demo) has been run against the database', async () => {
+    const found = await codes([row({ userRole: 'SUPER_ADMIN' }), row({ id: 'd', email: 'member1@demo.aiem.test' })]);
+    expect(found).toContain('DEMO_ACCOUNTS_PRESENT');
+  });
+
+  it('fails when a demo administrator still has the built-in demo password', async () => {
+    const demoHash = await hashPassword('Demo@12345');
+    const found = await codes([row({ userRole: 'SUPER_ADMIN' }), row({ id: 'd', email: 'super.admin@demo.aiem.test', userRole: 'SUPER_ADMIN', passwordHash: demoHash })]);
+    expect(found).toEqual(expect.arrayContaining(['DEMO_ACCOUNTS_PRESENT', 'DEFAULT_CREDENTIALS']));
   });
 });
