@@ -11,6 +11,8 @@ All notable changes to AIEM Connect. The newest release is first. Dates are when
 * **Dependencies**: patched Socket.IO's `engine.io` (2 high advisories) and `ws` (1 high) to 6.6.9 / 8.23.4 / 2.5.9 within the existing ranges; the zod bound was re-reviewed and renewed to 2027-02-22 (the zod 4 major stays a planned upgrade). The baseline audit tests now read a frozen copy of the allowlist.
 * **Docs**: [RELEASE.md](docs/RELEASE.md) go / no-go list; TESTING.md "Run everything" and "Demo data".
 * Removed compiled copies of the seed script that were committed by mistake.
+* **Optional `worker` container** (compose profile `worker`, `node dist/worker.js`): runs the broadcast and digest jobs and the Kafka consumer apart from the API. Turn it on with `API_RUN_WORKERS=false docker compose --profile worker up -d`; the default single-process layout is unchanged. Live pushes from the worker reach browsers through Redis (`@socket.io/redis-adapter` in the API, `@socket.io/redis-emitter` in the worker). Health check on `WORKER_HEALTH_PORT`. **Not yet run on Docker** (checklist in [MICROSERVICES.md](docs/MICROSERVICES.md)).
+* **Architecture test** (`src/__tests__/architecture/boundaries.test.ts`): layers import one way, the worker reaches no HTTP code, services form no new loops (one known: the notification services).
 
 ## Unreleased: PostgreSQL, maps, alumni social layer, security hardening, production tooling (2026-10-18 to 2026-11-08)
 

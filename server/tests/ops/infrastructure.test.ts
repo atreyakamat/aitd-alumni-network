@@ -60,8 +60,8 @@ describe('the API image (round 3, R3-05)', () => {
 });
 
 describe('docker-compose.yml', () => {
-  it('describes the six services', () => {
-    expect(names.sort()).toEqual(['api', 'kafka', 'nginx', 'postgres', 'redis', 'web']);
+  it('describes the seven services', () => {
+    expect(names.sort()).toEqual(['api', 'kafka', 'nginx', 'postgres', 'redis', 'web', 'worker']);
   });
 
   it.each(names)('%s: container logs are rotated, so they cannot fill the disk', (name) => {
@@ -159,6 +159,49 @@ describe('docker-compose.yml', () => {
 
   it('the proxy is optional (a profile), not started by default', () => {
     expect(services.nginx.profiles).toEqual(['proxy']);
+  });
+
+  describe('worker (the background jobs as their own container, docs/MICROSERVICES.md)', () => {
+    const worker = services.worker;
+
+    it('is optional (a profile): the default stack is the single-process one that the verification suite proves', () => {
+      expect(worker.profiles).toEqual(['worker']);
+    });
+
+    it('runs the worker entry point from the same image as the API, and never the migrations or the seed', () => {
+      expect(worker.build).toEqual(services.api.build);
+      expect(worker.entrypoint).toEqual(['node', 'dist/worker.js']);
+      expect(worker.environment.SEED_ON_START).toBe('false');
+    });
+
+    it('waits for a healthy API (which applies the migrations) and so for the database, Redis and Kafka behind it', () => {
+      expect(worker.depends_on.api.condition).toBe('service_healthy');
+    });
+
+    it('is not reachable from outside: no published port, only the backend network', () => {
+      expect(worker.ports).toBeUndefined();
+      expect(worker.networks).toEqual(['backend']);
+    });
+
+    it('has its own health check on the port the worker listens on', () => {
+      expect(worker.healthcheck.test.join(' ')).toContain(`:${worker.environment.WORKER_HEALTH_PORT}/health`);
+    });
+
+    it('gets every setting the API gets (database, Redis, Kafka, mail, secrets), so the two can never drift apart', () => {
+      for (const key of Object.keys(services.api.environment)) {
+        if (key === 'SEED_ON_START') continue;
+        expect(worker.environment[key]).toBe(services.api.environment[key]);
+      }
+    });
+
+    it('the API runs the jobs itself unless the operator turns that off, so the default deployment is unchanged', () => {
+      expect(services.api.environment.RUN_WORKERS).toBe('${API_RUN_WORKERS:-true}');
+    });
+
+    it('keeps the same restart policy and log rotation as every other service', () => {
+      expect(worker.restart).toBe('unless-stopped');
+      expect(worker.logging.driver).toBe('json-file');
+    });
   });
 });
 

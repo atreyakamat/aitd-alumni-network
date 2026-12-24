@@ -13,6 +13,8 @@ import { log } from './utils/logger';
 import { startNotificationWorker } from './workers/notificationWorker';
 import { startDigestWorker } from './workers/digestWorker';
 import { startNotificationConsumer } from './workers/notificationConsumer';
+import { shouldRunWorkers, shouldUseSocketRedis } from './config/runtime';
+import { createSocketRedisAdapter } from './utils/socketRedis';
 
 const PORT = process.env.PORT || 5000;
 const DATABASE_URL = process.env.DATABASE_URL || '';
@@ -35,14 +37,17 @@ const app = createApp();
 const server = createServer(app);
 
 // Initialize Socket.io
-const io = initSocket(server);
+// With the background jobs in their own process (RUN_WORKERS=false) their live pushes reach this process's sockets through Redis
+const io = initSocket(server, shouldUseSocketRedis(process.env) ? { adapter: createSocketRedisAdapter(process.env.REDIS_URL as string) } : {});
 
 // Background workers (no-op without Redis): broadcast notifications + weekly digest tick
-const notificationWorker = startNotificationWorker();
-const digestWorker = startDigestWorker();
+// RUN_WORKERS=false: they run in the separate worker process instead (docs/MICROSERVICES.md)
+const runWorkers = shouldRunWorkers(process.env);
+const notificationWorker = runWorkers ? startNotificationWorker() : null;
+const digestWorker = runWorkers ? startDigestWorker() : null;
 // Notification events (in-app notifications, e-mail to the college administrator and to applicants): Kafka consumer.
 // Starts in the background and never blocks the API; null without KAFKA_BROKERS (events are then handled in-process).
-const notificationConsumer = startNotificationConsumer();
+const notificationConsumer = runWorkers ? startNotificationConsumer() : null;
 
 const shutdown = createShutdown({
   server,

@@ -180,7 +180,7 @@ admins. Receipts are emailed.
   `FEED_CACHE_TTL_SECONDS`) and holds the rate-limit counters so the limits are shared by every API process
   (`utils/redisRateLimitStore.ts`; if Redis is unreachable each process counts for itself, so limits never switch off).
   Without Redis the cache is off and limits are per process.
-- **Background jobs** (BullMQ, `config/queue.ts`, `workers/`) also need Redis: large notification broadcasts, and an hourly tick
+- **Background jobs** (BullMQ, `config/queue.ts`, `workers/`; they can run in their own container, see [MICROSERVICES.md](MICROSERVICES.md)) also need Redis: large notification broadcasts, and an hourly tick
   that sends the weekly digest when the admin-configured day and hour match. Without Redis the work is done inline and the digest
   can still be sent from the admin panel.
 - Uploads go to S3/R2 when `AWS_*` is configured; otherwise to `server/uploads` (a Docker volume). Images are

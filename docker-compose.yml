@@ -104,9 +104,12 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
-    environment:
+    environment: &app-env
       NODE_ENV: production
       PORT: 5000
+      # true (default): this container also runs the background jobs. false: the separate `worker` service (profile "worker") does,
+      # and live pushes travel between the two through Redis. Set both together: API_RUN_WORKERS=false and --profile worker.
+      RUN_WORKERS: ${API_RUN_WORKERS:-true}
       DATABASE_URL: postgresql://${POSTGRES_USER:-aiem}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-aiem_connect}?schema=public
       REDIS_URL: redis://redis:6379
       # Notification events travel through Kafka (docs/KAFKA.md)
@@ -165,6 +168,32 @@ services:
       retries: 5
       start_period: 60s
     networks: [backend, frontend]
+
+  # Background jobs in their own container (docs/MICROSERVICES.md): broadcast and digest jobs, Kafka notification consumer.
+  # Optional. Start it together with API_RUN_WORKERS=false:   API_RUN_WORKERS=false docker compose --profile worker up -d
+  # Same image and settings as the API, no published port, no migrations (the API applies them; this waits for a healthy API).
+  worker:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    logging: *default-logging
+    profiles: [worker]
+    entrypoint: ["node", "dist/worker.js"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      SEED_ON_START: "false"
+      WORKER_HEALTH_PORT: 5001
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [backend]
 
   web:
     build:

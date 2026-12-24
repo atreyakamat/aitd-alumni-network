@@ -167,7 +167,13 @@ export const registerConnectionHandlers = (socket: Socket) => {
   });
 };
 
-export const initSocket = (server: HttpServer) => {
+/** Optional pieces for a deployment in which the background jobs run in another process (see config/runtime.ts). */
+export interface InitSocketOptions {
+  /** Socket.IO adapter factory (the Redis adapter): lets pushes made by another process reach the sockets held here. */
+  adapter?: Parameters<SocketServer['adapter']>[0];
+}
+
+export const initSocket = (server: HttpServer, options: InitSocketOptions = {}) => {
   io = new SocketServer(server, {
     cors: {
       origin: config.corsOrigins,
@@ -175,6 +181,7 @@ export const initSocket = (server: HttpServer) => {
     },
   });
 
+  if (options.adapter) io.adapter(options.adapter);
   io.use(socketAuthMiddleware);
   io.on('connection', registerConnectionHandlers);
 
@@ -188,16 +195,35 @@ export const getIO = () => {
   return io;
 };
 
-export const emitToUser = (userId: string, event: string, data: any) => {
-  if (io && userId) {
-    io.to(`user:${userId}`).emit(event, data);
+/**
+ * A process that holds no sockets (the worker) pushes through a Redis emitter instead; the API's Redis adapter
+ * delivers it to the right connection. Set once at start-up by worker.ts.
+ */
+type RoomEmitter = { to: (room: string) => { emit: (event: string, data: unknown) => unknown } };
+let emitter: RoomEmitter | undefined;
+export const setSocketEmitter = (value: RoomEmitter | undefined) => {
+  emitter = value;
+};
+
+const push = (room: string, event: string, data: unknown) => {
+  if (io) {
+    io.to(room).emit(event, data);
+  } else if (emitter) {
+    try {
+      emitter.to(room).emit(event, data);
+    } catch (err) {
+      // A live push is a convenience: the notification itself is already stored
+      log.warn('Live push through Redis failed', { room, error: (err as Error).message });
+    }
   }
 };
 
+export const emitToUser = (userId: string, event: string, data: any) => {
+  if (userId) push(`user:${userId}`, event, data);
+};
+
 export const emitToRoom = (room: string, event: string, data: any) => {
-  if (io && room) {
-    io.to(room).emit(event, data);
-  }
+  if (room) push(room, event, data);
 };
 
 /**

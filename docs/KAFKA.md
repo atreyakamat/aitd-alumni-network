@@ -62,7 +62,7 @@ published on the host; the API reaches it at `kafka:9092`, waits until it is hea
 | `KAFKA_GROUP_ID` | `aiem-notifications` | Consumer group; every API replica joins it |
 | `KAFKA_MAX_ATTEMPTS` | `5` | Delivery attempts (pauses of 1 s, 2 s, 4 s, ...) before an event goes to the dead-letter topic |
 | `KAFKA_RETENTION_MS` | `604800000` (7 days) | How long the notifications topic and the dead-letter topic keep messages (`retention.ms`, bounded to 1 hour to 30 days). They hold personal data (addresses, applicant names, a rejection reason), so the API sets it on both topics at start-up, also on topics that already exist, and logs a warning if the broker refuses the change. A topic made by an older release keeps no limit until the API has restarted once |
-| `KAFKA_CONSUMER_ENABLED` | `true` | `false` on API replicas when a separate worker process runs the consumer |
+| `KAFKA_CONSUMER_ENABLED` | `true` | `false` on API replicas when a separate worker process runs the consumer (the `worker` compose profile does: [MICROSERVICES.md](MICROSERVICES.md)) |
 | `KAFKA_SSL`, `KAFKA_SASL_MECHANISM`, `KAFKA_SASL_USERNAME`, `KAFKA_SASL_PASSWORD` | off | For a managed or secured cluster (`plain`, `scram-sha-256`, `scram-sha-512`) |
 | `APPROVAL_NOTIFY_EMAIL` | empty | Extra mailbox(es) told about a waiting registration |
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` (or `SENDGRID_API_KEY`) | | The mail server. Without one, e-mails are only printed to the log (development) and the production guard refuses to start |
