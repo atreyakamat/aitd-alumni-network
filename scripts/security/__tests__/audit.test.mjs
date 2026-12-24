@@ -13,7 +13,10 @@ const run = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scanScript = path.join(here, '..', 'static-scan.mjs');
 const baselineFile = path.join(here, 'fixtures', 'npm-audit-baseline-2026-11-11.json');
-const realAllowlistFile = path.join(here, '..', 'audit-allowlist.json');
+const liveAllowlistFile = path.join(here, '..', 'audit-allowlist.json');
+// The allowlist as it was on the baseline date. The live file is renewed as entries are re-reviewed, so the tests that describe the
+// baseline (what it covers, when it stops protecting) read this frozen copy instead and do not break on every renewal.
+const realAllowlistFile = path.join(here, 'fixtures', 'audit-allowlist-2026-11-11.json');
 const TODAY = new Date('2026-11-11T12:00:00Z');
 
 const advisory = (name, severity, title, ghsa) => ({ name, severity, title, url: `https://github.com/advisories/${ghsa}`, range: '<9' });
@@ -131,6 +134,17 @@ test('validateAllowlist rejects incomplete, vague, over-long or misdated entries
 const baseline = JSON.parse(await readFile(baselineFile, 'utf8'));
 const realAllowlist = JSON.parse(await readFile(realAllowlistFile, 'utf8'));
 
+test('the live allowlist is well formed (every entry has a reason, an owner, a date and a status); its dates are checked by the scan itself', async () => {
+  const live = JSON.parse(await readFile(liveAllowlistFile, 'utf8'));
+  assert.ok(live.entries.length > 0);
+  const problems = validateAllowlist(live, new Date()).filter((message) => !/expire|days away/i.test(message));
+  assert.deepEqual(problems, []);
+  for (const e of live.entries) {
+    assert.ok(e.reason && e.owner && /^\d{4}-\d{2}-\d{2}$/.test(e.expires), `${e.package} ${e.advisory}`);
+    assert.ok(['needs-fix', 'mitigated', 'not-applicable', 'accepted-risk'].includes(e.status), `${e.advisory} needs a status`);
+  }
+});
+
 test('the seeded allowlist is valid and short-lived', () => {
   assert.deepEqual(validateAllowlist(realAllowlist, TODAY), []);
   for (const e of realAllowlist.entries) {
@@ -185,7 +199,7 @@ const scan = async (args) => {
 };
 
 test('static-scan CLI: passes on the baseline today, fails after expiry, and --strict passes while no needs-fix entry exists', async () => {
-  const ok = await scan(['--today', '2026-11-11']);
+  const ok = await scan(['--today', '2026-11-11', '--allowlist', realAllowlistFile]);
   assert.equal(ok.code, 0, ok.stdout + ok.stderr);
   assert.equal(ok.report.status, 'PASS');
 
@@ -193,7 +207,7 @@ test('static-scan CLI: passes on the baseline today, fails after expiry, and --s
   assert.equal(expired.code, 1);
   assert.equal(expired.report.sections[0].status, 'FAIL');
 
-  const strict = await scan(['--today', '2026-11-11', '--strict']);
+  const strict = await scan(['--today', '2026-11-11', '--strict', '--allowlist', realAllowlistFile]);
   assert.equal(strict.code, 0, strict.stdout + strict.stderr);
 });
 

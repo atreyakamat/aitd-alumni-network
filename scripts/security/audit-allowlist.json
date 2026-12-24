@@ -167,8 +167,8 @@
       "package": "zod",
       "severity": "high",
       "advisory": "GHSA-mrhx-c7xc-m3w5",
-      "reason": "Mitigated 2026-11-11 (R3-01). The advisory names zod 4's array code; this repo uses the zod 3 API, which has the same class: one issue per failing element. Every list in a request body is now bounded BEFORE its elements are checked (boundedList in server/src/utils/validators.ts, test server/src/__tests__/utils/boundedLists.test.ts: a 200,000-element body yields at most 5 issues) and the validate middleware returns at most 20 truncated details. The zod 4 upgrade is optional.",
-      "expires": "2026-12-11",
+      "reason": "Mitigated 2026-11-11 (R3-01). The advisory names zod 4's array code; this repo uses the zod 3 API, which has the same class: one issue per failing element. Every list in a request body is now bounded BEFORE its elements are checked (boundedList in server/src/utils/validators.ts, test server/src/__tests__/utils/boundedLists.test.ts: a 200,000-element body yields at most 5 issues) and the validate middleware returns at most 20 truncated details. The zod 4 upgrade is optional. RE-REVIEWED 2026-12-24 (expiry reached): the bound is still in place and its test still passes; the only fix is the zod 4 major, which stays out until the planned upgrade branch. Renewed 60 days.",
+      "expires": "2027-02-22",
       "owner": "platform-owner",
       "status": "mitigated"
     }
