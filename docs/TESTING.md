@@ -2,6 +2,39 @@
 
 AIEM Connect is developed test-first. Every behaviour change starts with a failing test.
 
+## Run everything with one command
+
+```
+npm run verify                  # lint, type checks, server unit/integration/security/contract, client, tooling tests, dependency audit (about 10 minutes)
+npm run verify -- --fast        # lint, type checks, server unit, client, tooling tests (about 3 minutes)
+npm run verify -- --all         # all of the above plus the production build, the browser tests and the live permission probe
+npm run verify -- --only client,lint    # or --skip audit, --list to see the checks, --bail to stop at the first failure
+```
+
+It prints one table (PASS / FAIL / SKIP, time, test counts) and writes `verify-report/verify-all/report.md`, `report.json` and one log per
+check. Nothing starts Docker. The browser tests and the live probe need the app running and are skipped, with the reason, when it is not:
+
+```
+# after `npm run db:seed:demo -w server` (see "Demo data" below); passwords come from the environment only
+RBAC_ADMIN_EMAIL=super.admin@demo.aiem.test RBAC_ADMIN_PASSWORD=... \
+RBAC_PLAIN_ADMIN_EMAIL=admin@demo.aiem.test RBAC_PLAIN_ADMIN_PASSWORD=... \
+RBAC_MEMBER_EMAIL=member1@demo.aiem.test RBAC_MEMBER_PASSWORD=... \
+E2E_ADMIN_EMAIL=super.admin@demo.aiem.test E2E_ADMIN_PASSWORD=... npm run verify -- --with-e2e --with-live
+```
+
+Run the production build by itself while the web app is stopped (`next build` and a running `next start` share the `.next` folder).
+The Docker and Kafka proof is separate ([DOCKER_TEST_GUIDE.md](DOCKER_TEST_GUIDE.md)) and runs on a Docker machine or in GitHub CI.
+
+## Demo data
+
+`npm run db:seed -w server` creates the base data (membership tiers, chapters, the first administrator, a few sample members).
+`npm run db:seed:demo -w server` adds what is needed to try every screen and every state: a review queue with a fresh, a waiting and an
+overdue registration plus a rejected one, a college alumni list on which one applicant is an exact match and one a probable match, eight members,
+one administrator of each level (chapter admin, admin, super admin) and a few notification settings. Everything is under `@demo.aiem.test` or
+the `DEMO-` enrolment prefix, running it again changes nothing, and it prints the sign-in addresses. The password is `Demo@12345` unless you set
+`DEMO_SEED_PASSWORD`; **in production it refuses to run without a strong `DEMO_SEED_PASSWORD`** (12+ characters, not a placeholder), so a published
+password never reaches a real database (use it for staging only, see [STAGING.md](STAGING.md)). Its test is `server/tests/integration/seed-demo.int.test.ts`.
+
 ## Test layers
 
 | Layer | Location | Runs against | Command (from `server/`) |

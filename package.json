@@ -20,10 +20,12 @@
     "db:deploy": "npm run db:deploy --workspace=server",
     "db:generate": "npm run db:generate --workspace=server",
     "db:seed": "npm run db:seed --workspace=server",
+    "db:seed:demo": "npm run db:seed:demo --workspace=server",
     "docker:verify": "node scripts/docker-verify/run.mjs",
     "docker:verify:down": "node scripts/docker-verify/run.mjs --down",
     "load:test": "node scripts/load/run.mjs",
     "e2e": "playwright test",
+    "verify": "node scripts/verify-all/run.mjs",
     "test:scripts": "node --test scripts/*/__tests__/*.test.mjs"
   },
   "devDependencies": {

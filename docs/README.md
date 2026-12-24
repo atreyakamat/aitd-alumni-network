@@ -14,6 +14,7 @@ by tests); **historical** ones are kept for context only.
 | Call or change the API | [API_REFERENCE.md](API_REFERENCE.md) (generated from the router: `npm run docs:api`) and [SOCIAL_API.md](SOCIAL_API.md) for the social layer |
 | Write or run tests | [TESTING.md](TESTING.md): the test layers, TDD loop, how to add an endpoint |
 | Put it on a server | **[PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md) first**, then [DOCKER.md](DOCKER.md) |
+| Decide whether it is ready to launch, and what is still open | **[RELEASE.md](RELEASE.md)**: the go / no-go list, who proves each gate, deploy and the first week |
 | Rehearse a release before production (staging stack, rollback) | [STAGING.md](STAGING.md): what differs from production, the release rehearsal, rolling back |
 | Set up GitHub (required checks, Dependabot, secret scanning, branch protection) | [GITHUB_SETUP.md](GITHUB_SETUP.md): the settings only you can switch on, and the leaked-password clean-up |
 | Prove the Docker stack and Kafka work on a Docker machine (and fix what fails) | [DOCKER_TEST_GUIDE.md](DOCKER_TEST_GUIDE.md): one command, evidence bundle, the same suite runs in GitHub CI |
@@ -33,6 +34,7 @@ by tests); **historical** ones are kept for context only.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | current | |
 | [SECURITY_AUDIT.md](SECURITY_AUDIT.md) | current | Round 1, round 2, decisions implemented, test results |
 | [DOCKER.md](DOCKER.md) | current | Compose services, configuration, backups, upgrades, migrating old MySQL data |
+| [RELEASE.md](RELEASE.md) | current | Go / no-go gates, deploy steps, first-week watch list |
 | [STAGING.md](STAGING.md) | current | Staging stack and the release rehearsal |
 | [GITHUB_SETUP.md](GITHUB_SETUP.md) | current | Branch protection, required checks, Dependabot, secret scanning |
 | [DOCKER_TEST_GUIDE.md](DOCKER_TEST_GUIDE.md) | current | Hand-over guide: prove the Docker/Kafka stack works, the gates, the fix loop, the proof bundle |

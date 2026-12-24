@@ -3,6 +3,15 @@
 All notable changes to AIEM Connect. The newest release is first. Dates are when the work landed on the
 `feat/postgres-maps-social` branch.
 
+## Unreleased: demo data, one-command verification, release checklist (2026-12-24)
+
+* **Demo seed** `npm run db:seed:demo -w server`: a review queue (fresh, waiting, overdue, rejected), an alumni list with an exact and a probable match, eight members, one administrator of each level and notification settings. Idempotent; in production it refuses to run without a strong `DEMO_SEED_PASSWORD`.
+* **`npm run verify`**: lint, type checks, server unit/integration/security/contract tests, client tests, tooling tests and the dependency audit in one table, with `--fast`, `--all`, `--only`, `--skip`, `--bail`; browser tests and the live permission probe join with `--with-e2e` / `--with-live` when the app is running. Each check only receives the credentials it needs. Report in `verify-report/verify-all/`.
+* **Preflight** now reports `@demo.aiem.test` accounts and the demo password as errors against a production database.
+* **Dependencies**: patched Socket.IO's `engine.io` (2 high advisories) and `ws` (1 high) to 6.6.9 / 8.23.4 / 2.5.9 within the existing ranges; the zod bound was re-reviewed and renewed to 2027-02-22 (the zod 4 major stays a planned upgrade). The baseline audit tests now read a frozen copy of the allowlist.
+* **Docs**: [RELEASE.md](docs/RELEASE.md) go / no-go list; TESTING.md "Run everything" and "Demo data".
+* Removed compiled copies of the seed script that were committed by mistake.
+
 ## Unreleased: PostgreSQL, maps, alumni social layer, security hardening, production tooling (2026-10-18 to 2026-11-08)
 
 ### Upgrade notes: read before deploying

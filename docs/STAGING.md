@@ -14,7 +14,7 @@ restore of a backup. **Nothing on staging is real:** no real members, no live pa
 | Payments | Razorpay **test** keys (`rzp_test_...`) | No real money moves; the production check refuses live keys only when you ask for the trial waiver, so keep them test keys by habit |
 | Mail | a mail catcher (Mailpit) or an SMTP account that only delivers to a short allow-list | No test mail reaches real alumni |
 | Settings | the **same security settings as production** (`REQUIRE_EMAIL_VERIFICATION`, `REQUIRE_ADMIN_2FA`, https origins, `TRUST_PROXY`) | A staging stack that is more relaxed proves nothing |
-| Data | seeded demo data or a **scrubbed** copy of production (names, e-mail addresses and messages replaced), never a raw copy | Member data stays private ([PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md), privacy) |
+| Data | demo data (`npm run db:seed:demo -w server` with your own `DEMO_SEED_PASSWORD`; it refuses to run in production mode without one) or a **scrubbed** copy of production (names, e-mail addresses and messages replaced), never a raw copy. The preflight lists the demo accounts as an error on purpose: on staging that is expected, on production it must never appear | Member data stays private ([PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md), privacy) |
 | Access | behind a basic-auth or IP allow-list in front of nginx | Search engines and strangers do not need it |
 
 ## 2. Bring it up

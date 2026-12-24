@@ -142,6 +142,8 @@ Seeded credentials (**development only**: these passwords are published in the r
 when a production database still contains them):
 - Admin: `admin@aiemconnect.edu` / `Admin@123` (in production the seed needs `SEED_ADMIN_PASSWORD`, 12+ characters)
 - Sample alumni: `user1@example.com` to `user6@example.com` / `User@123` (created outside production; in production only with `SEED_SAMPLE_DATA=true`, which the preflight rejects)
+- Everything needed to try the approval queue, the alumni list and every administrator level: `npm run db:seed:demo -w server` (see "Demo data" in [TESTING.md](TESTING.md#demo-data))
+- Run every automated check with `npm run verify` ([TESTING.md](TESTING.md#run-everything-with-one-command))
 
 ## Going to production
 
