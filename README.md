@@ -7,7 +7,7 @@ A comprehensive alumni network platform built with Next.js and Express.js, desig
 With [Docker](https://docs.docker.com/get-docker/) installed:
 
 ```bash
-git clone <this-repo> && cd aitd-alumni-network
+git clone https://github.com/atreyakamat/aitd-alumni-network.git && cd aitd-alumni-network
 ./start.sh          # or: make up
 ```
 
@@ -70,7 +70,7 @@ Start at **[docs/README.md](docs/README.md)** (index of current and historical d
 ## 🛠️ Tech Stack
 
 ### Frontend
-- **Next.js 14** - React framework with App Router
+- **Next.js 15** - React framework with App Router
 - **TypeScript** - Type-safe development
 - **Tailwind CSS** - Utility-first styling
 - **Radix UI** - Accessible component primitives
